@@ -171,11 +171,94 @@
     mostrar();
   }
 
+  /* ---------- Estrellas para Google: SOLO reseñas hechas en la web ---------- */
+  function schemaGoogle(lista) {
+    var web = lista.filter(function (r) { return r.origen === 'web'; });
+    if (!web.length) return;
+    var prom = web.reduce(function (a, r) { return a + r.estrellas; }, 0) / web.length;
+    var agg = { '@type': 'AggregateRating', ratingValue: (Math.round(prom * 10) / 10).toString(), reviewCount: String(web.length), bestRating: '5', worstRating: '1' };
+    var revs = web.slice(0, 10).map(function (r) {
+      return { '@type': 'Review', datePublished: r.fecha, reviewBody: r.texto || '', author: { '@type': 'Person', name: r.nombre || 'Cliente verificado' },
+        reviewRating: { '@type': 'Rating', ratingValue: String(r.estrellas), bestRating: '5', worstRating: '1' } };
+    });
+    var hecho = false;
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
+      if (hecho) return;
+      try { var j = JSON.parse(s.textContent); if (j && j['@type'] === 'Product') { j.aggregateRating = agg; j.review = revs; s.textContent = JSON.stringify(j); hecho = true; } } catch (e) {}
+    });
+  }
+
+  /* ---------- Carrusel de destacadas (home) ---------- */
+  var CSS_HOME = '' +
+  '.bnv-rs-home{max-width:1200px;margin:0 auto;padding:56px 16px;font-family:Montserrat,sans-serif;color:#2B2B2B}' +
+  '.bnv-rs-home-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}' +
+  '.bnv-rs-home h2{font-weight:700;letter-spacing:-0.02em;font-size:clamp(1.5rem,4vw,2.1rem);margin:6px 0 0}' +
+  '.bnv-rs-home .bnv-rs-eti{font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:.7rem;color:#B08D5B}' +
+  '.bnv-rs-home .bnv-rs-resu{font-size:14px;margin-top:8px;color:#555}' +
+  '.bnv-rs-flechas{display:none;gap:8px}' +
+  '@media(min-width:760px){.bnv-rs-flechas{display:flex}}' +
+  '.bnv-rs-flechas button{width:44px;height:44px;border-radius:50%;border:1px solid #2B2B2B;background:#fff;cursor:pointer;font-size:20px;color:#2B2B2B}' +
+  '.bnv-rs-flechas button:hover{background:#2B2B2B;color:#fff}' +
+  '.bnv-rs-pista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}' +
+  '.bnv-rs-pista::-webkit-scrollbar{display:none}' +
+  '.bnv-rs-hc{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:#fff;border:1px solid #ece8e0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}' +
+  '@media(min-width:760px){.bnv-rs-hc{flex-basis:calc((100% - 48px)/4)}}' +
+  '.bnv-rs-hc .foto{aspect-ratio:1/1;background:#f2efe9;overflow:hidden;cursor:zoom-in}' +
+  '.bnv-rs-hc .foto img{width:100%;height:100%;object-fit:cover;display:block}' +
+  '.bnv-rs-hc .cuerpo{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}' +
+  '.bnv-rs-hc p{margin:0;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}' +
+  '.bnv-rs-hc a{margin-top:auto;font-size:13px;font-weight:600;color:#001744;text-decoration:none}' +
+  '.bnv-rs-hc a:hover{text-decoration:underline}';
+
+  function pintarHome(caja, filas) {
+    var vistos = {}, elegidas = [];
+    filas.forEach(function (r) {
+      var p = r.productos;
+      if (!p || !p.publicado || !(r.fotos && r.fotos.length) || !r.texto || r.texto.length < 40 || vistos[r.tn_product_id]) return;
+      vistos[r.tn_product_id] = 1; elegidas.push(r);
+    });
+    elegidas = elegidas.slice(0, 12);
+    if (!elegidas.length) return;
+    var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
+    caja.className = 'bnv-rs-home';
+    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Así quedaron sus baños</h2>' +
+      '<div class="bnv-rs-resu">Fotos y opiniones de clientes que ya tienen su Bernova</div></div>' +
+      '<div class="bnv-rs-flechas"><button type="button" class="ant" aria-label="Anteriores">‹</button><button type="button" class="sig" aria-label="Siguientes">›</button></div></div>' +
+      '<div class="bnv-rs-pista"></div>';
+    var pista = caja.querySelector('.bnv-rs-pista');
+    elegidas.forEach(function (r) {
+      var nombre = String(r.productos.nombre).split(' | ')[0];
+      var sello = r.origen === 'mercadolibre' ? 'Compra verificada en Mercado Libre' : 'Compra verificada';
+      var el = document.createElement('article'); el.className = 'bnv-rs-hc';
+      el.innerHTML = '<div class="foto"><img src="' + esc(r.fotos[0]) + '" alt="' + esc(nombre) + ' en la casa de un cliente" loading="lazy"></div>' +
+        '<div class="cuerpo">' + estrellas(r.estrellas) + '<p>' + esc(r.texto) + '</p>' +
+        '<div class="bnv-rs-ver">' + CHECK + sello + '</div>' +
+        '<a href="' + esc(r.productos.url) + '">' + esc(nombre) + ' →</a></div>';
+      el.querySelector('.foto').addEventListener('click', function () { visor(r.fotos.map(function (u) { return { u: u, v: 0 }; }), 0); });
+      pista.appendChild(el);
+    });
+    function paso() { var c = pista.querySelector('.bnv-rs-hc'); return c ? c.getBoundingClientRect().width + 16 : 300; }
+    caja.querySelector('.ant').addEventListener('click', function () { pista.scrollBy({ left: -paso(), behavior: 'smooth' }); });
+    caja.querySelector('.sig').addEventListener('click', function () { pista.scrollBy({ left: paso(), behavior: 'smooth' }); });
+  }
+
+  function iniciarHome(caja) {
+    cargarCSS();
+    var url = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,texto,nombre,fecha,fotos,origen,productos(nombre,url,publicado)' +
+      '&destacada=eq.true&order=fecha.desc&limit=200';
+    fetch(url, { headers: { apikey: SB_KEY } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (filas) { pintarHome(caja, filas); })
+      .catch(function (e) { if (window.console) console.warn('Bernova reseñas (home):', e); });
+  }
+
   function iniciar() {
+    var home = document.getElementById('bnv-resenas-home');
+    if (home) iniciarHome(home);
     var pid = window.LS && LS.product && LS.product.id;
     if (!pid) return;
     cargarCSS();
-    traer(pid).then(pintarFicha).catch(function (e) { if (window.console) console.warn('Bernova reseñas:', e); });
+    traer(pid).then(function (lista) { pintarFicha(lista); schemaGoogle(lista); })
+      .catch(function (e) { if (window.console) console.warn('Bernova reseñas:', e); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
