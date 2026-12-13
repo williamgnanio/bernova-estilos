@@ -230,7 +230,7 @@
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
-    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Estos son los baños y opiniones de los clientes de Bernova</h2>' +
+    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Esto opinan nuestros clientes</h2>' +
       '<div class="bnv-rs-resu">Fotos reales, de compras verificadas</div></div></div>' +
       '<div class="bnv-rs-marco"><button type="button" class="ant" aria-label="Anterior">‹</button>' +
       '<div class="bnv-rs-pista"></div>' +
@@ -263,12 +263,30 @@
       var k = alFinal() ? n - 1 : Math.round(pista.scrollLeft / paso());
       [].forEach.call(puntos.children, function (s, j) { s.className = j === k ? 'on' : ''; });
     }
-    function avanzar(dir) {
-      if (dir > 0 && alFinal()) pista.scrollTo({ left: 0, behavior: 'smooth' });
-      else if (dir < 0 && pista.scrollLeft <= 4) pista.scrollTo({ left: pista.scrollWidth, behavior: 'smooth' });
-      else pista.scrollBy({ left: dir * paso(), behavior: 'smooth' });
+    // Deslizamiento propio, lento y con frenado suave (el "smooth" del navegador es muy brusco).
+    var anim = 0;
+    function deslizar(destino, ms) {
+      cancelAnimationFrame(anim);
+      var desde = pista.scrollLeft, max = pista.scrollWidth - pista.clientWidth;
+      destino = Math.max(0, Math.min(max, destino));
+      var t0 = null, d = destino - desde;
+      if (Math.abs(d) < 2) return;
+      pista.style.scrollSnapType = 'none';
+      function curva(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function cuadro(ts) {
+        if (t0 === null) t0 = ts;
+        var t = Math.min(1, (ts - t0) / ms);
+        pista.scrollLeft = desde + d * curva(t);
+        if (t < 1) anim = requestAnimationFrame(cuadro); else pista.style.scrollSnapType = '';
+      }
+      anim = requestAnimationFrame(cuadro);
     }
-    // Avanza solo hacia la izquierda cada 3,5 s; se frena mientras la persona lo toca o pasa el mouse,
+    function avanzar(dir) {
+      if (dir > 0 && alFinal()) deslizar(0, 1600);
+      else if (dir < 0 && pista.scrollLeft <= 4) deslizar(pista.scrollWidth, 1600);
+      else deslizar(Math.round(pista.scrollLeft / paso() + dir) * paso(), 1100);
+    }
+    // Avanza solo hacia la izquierda cada 4,5 s; se frena mientras la persona lo toca o pasa el mouse,
     // cuando no está a la vista o con la pestaña oculta. No se mueve si el sistema pide menos movimiento.
     var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var visible = false, encima = false, pausaHasta = 0;
@@ -289,7 +307,7 @@
     if (!quieto) setInterval(function () {
       if (!visible || encima || document.hidden || Date.now() < pausaHasta) return;
       avanzar(1);
-    }, 3500);
+    }, 4500);
   }
 
   function iniciarHome(caja) {
