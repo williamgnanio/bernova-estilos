@@ -221,19 +221,22 @@
   '.bnv-rs-hc{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:#fff;border:1px solid #ece8e0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}' +
   '@media(min-width:760px){.bnv-rs-hc{flex-basis:calc((100% - 48px)/4)}}' +
   '.bnv-rs-hc .foto{aspect-ratio:1/1;background:#f2efe9;overflow:hidden;cursor:zoom-in}' +
-  '.bnv-rs-hc .foto img{width:100%;height:100%;object-fit:cover;display:block}' +
+  '.bnv-rs-hc .foto img,.bnv-rs-hc .foto video{width:100%;height:100%;object-fit:cover;display:block;background:#000}' +
+  '.bnv-rs-hc .foto.vid{position:relative;cursor:default}' +
+  '.bnv-rs-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,23,68,.78);color:#fff;font-size:24px;padding-left:5px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:transform .2s,background .2s}' +
+  '.bnv-rs-play:hover{background:#001744;transform:translate(-50%,-50%) scale(1.08)}' +
   '.bnv-rs-hc .cuerpo{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}' +
   '.bnv-rs-hc p{margin:0;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}' +
   '.bnv-rs-hc a{margin-top:auto;font-size:13px;font-weight:600;color:#001744;text-decoration:none}' +
   '.bnv-rs-hc a:hover{text-decoration:underline}';
 
   function pintarHome(caja, filas) {
-    var elegidas = filas.filter(function (r) { var p = r.productos; return p && p.publicado && r.fotos && r.fotos.length && r.texto; });
+    var elegidas = filas.filter(function (r) { var p = r.productos; return p && p.publicado && ((r.fotos && r.fotos.length) || (r.videos && r.videos.length)) && r.texto; });
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
     caja.innerHTML = '<div class="bnv-rs-home-head"><div><p class="bnv-rs-eti">Clientes reales</p><br><h2>Esto opinan nuestros clientes.</h2>' +
-      '<div class="bnv-rs-resu">Fotos reales, de compras verificadas</div></div></div>' +
+      '<div class="bnv-rs-resu">Revisá las reseñas reales con fotos y videos en cada ficha de producto.</div></div></div>' +
       '<div class="bnv-rs-marco"><button type="button" class="ant" aria-label="Anterior">‹</button>' +
       '<div class="bnv-rs-pista"></div>' +
       '<button type="button" class="sig" aria-label="Siguiente">›</button></div>' +
@@ -247,11 +250,20 @@
       }
       var sello = r.origen === 'mercadolibre' ? 'Compra verificada en Mercado Libre' : 'Compra verificada';
       var el = document.createElement('article'); el.className = 'bnv-rs-hc';
-      el.innerHTML = '<div class="foto"><img src="' + esc(r.fotos[0]) + '" alt="' + esc(nombre) + ' en la casa de un cliente" loading="lazy"></div>' +
+      var conVideo = r.videos && r.videos.length;
+      el.innerHTML = (conVideo
+        ? '<div class="foto vid"><video src="' + esc(r.videos[0]) + '#t=1" muted playsinline preload="metadata"></video><button type="button" class="bnv-rs-play" aria-label="Ver video de ' + esc(nombre) + '">▶</button></div>'
+        : '<div class="foto"><img src="' + esc(r.fotos[0]) + '" alt="' + esc(nombre) + ' en la casa de un cliente" loading="lazy"></div>') +
         '<div class="cuerpo">' + estrellas(r.estrellas) + '<p>' + esc(r.texto) + '</p>' +
         '<div class="bnv-rs-ver">' + CHECK + sello + '</div>' +
         '<a href="' + esc(r.productos.url) + '">' + esc(nombre) + ' →</a></div>';
-      el.querySelector('.foto').addEventListener('click', function () { visor(r.fotos.map(function (u) { return { u: u, v: 0 }; }), 0); });
+      if (conVideo) {
+        // El video se reproduce ahí mismo, con sonido; mientras tanto el carrusel no avanza.
+        var v = el.querySelector('video'), b = el.querySelector('.bnv-rs-play');
+        b.addEventListener('click', function () { v.muted = false; v.controls = true; v.currentTime = 0; v.play(); b.style.display = 'none'; reproduciendo = true; });
+        v.addEventListener('pause', function () { reproduciendo = false; pausar(); });
+        v.addEventListener('ended', function () { reproduciendo = false; v.controls = false; b.style.display = ''; });
+      } else el.querySelector('.foto').addEventListener('click', function () { visor(r.fotos.map(function (u) { return { u: u, v: 0 }; }), 0); });
       pista.appendChild(el);
     });
     var marco = caja.querySelector('.bnv-rs-marco'), puntos = caja.querySelector('.bnv-rs-puntos');
@@ -291,7 +303,7 @@
     // Avanza solo hacia la izquierda cada 4,5 s; se frena mientras la persona lo toca o pasa el mouse,
     // cuando no está a la vista o con la pestaña oculta. No se mueve si el sistema pide menos movimiento.
     var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var visible = false, encima = false, pausaHasta = 0;
+    var visible = false, encima = false, pausaHasta = 0, reproduciendo = false;
     function pausar() { pausaHasta = Date.now() + 8000; }
     caja.querySelector('.ant').addEventListener('click', function () { pausar(); avanzar(-1); });
     caja.querySelector('.sig').addEventListener('click', function () { pausar(); avanzar(1); });
@@ -307,7 +319,7 @@
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(pista);
     } else visible = true;
     if (!quieto) setInterval(function () {
-      if (!visible || encima || document.hidden || Date.now() < pausaHasta) return;
+      if (!visible || encima || reproduciendo || document.hidden || Date.now() < pausaHasta) return;
       avanzar(1);
     }, 4500);
   }
@@ -315,7 +327,7 @@
   function iniciarHome(caja) {
     cargarCSS();
     // Carrusel = reseñas con orden_home (elegidas y ordenadas a mano, fotos revisadas).
-    var url = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,texto,nombre,fecha,fotos,origen,linea,orden_home,productos(nombre,url,publicado)' +
+    var url = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,texto,nombre,fecha,fotos,videos,origen,linea,orden_home,productos(nombre,url,publicado)' +
       '&orden_home=not.is.null&order=orden_home.asc&limit=24';
     pedir(url).then(function (filas) { pintarHome(caja, filas); })
       .catch(function (e) { if (window.console) console.warn('Bernova reseñas (home):', e); });
