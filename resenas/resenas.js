@@ -211,13 +211,21 @@
   '.bnv-rs-hc a:hover{text-decoration:underline}';
 
   function pintarHome(caja, filas) {
-    var vistos = {}, elegidas = [];
+    // En la home van solo 5 estrellas, con foto, sin quejas ni "peros", una por producto.
+    // Orden: dos vanitorys y un complemento, y así hasta 12.
+    var NEG = /l[aá]stima|pero |chic[oa]|falt|lamentab|soporte|\bmal|demor|rot[oa]|problema|defect|pl[aá]stico|verde|aunque|s[oó]lo que|hubiera|deber[ií]a|reclam|cost[oó]|dif[ií]cil|ray[ao]|golpe|humedad|tard|tener en cuenta|ojo/i;
+    var vistos = {}, vani = [], otros = [], elegidas = [];
     filas.forEach(function (r) {
       var p = r.productos;
-      if (!p || !p.publicado || !(r.fotos && r.fotos.length) || !r.texto || r.texto.length < 40 || vistos[r.tn_product_id]) return;
-      vistos[r.tn_product_id] = 1; elegidas.push(r);
+      if (!p || !p.publicado || r.estrellas !== 5 || !(r.fotos && r.fotos.length) || !r.texto || r.texto.length < 40 || NEG.test(r.texto) || vistos[r.tn_product_id]) return;
+      vistos[r.tn_product_id] = 1;
+      (/^vanitory/i.test(p.nombre) ? vani : otros).push(r);
     });
-    elegidas = elegidas.slice(0, 12);
+    while (elegidas.length < 12 && (vani.length || otros.length)) {
+      if (vani.length) elegidas.push(vani.shift());
+      if (vani.length && elegidas.length < 12) elegidas.push(vani.shift());
+      if (otros.length && elegidas.length < 12) elegidas.push(otros.shift());
+    }
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
