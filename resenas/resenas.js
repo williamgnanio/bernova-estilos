@@ -339,7 +339,7 @@
      Link que manda Bernie: <url del producto>?resena=<número de pedido>
      La reseña entra como "pendiente" y solo se publica cuando Willy o Ana la aprueban. */
   var CSS_FORM = '' +
-  '.bnv-rf-fondo{position:fixed;inset:0;background:rgba(0,23,68,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;font-family:Montserrat,sans-serif;color:#2B2B2B}' +
+  '.bnv-rf-fondo{position:fixed;inset:0;background:rgba(0,23,68,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:64px 12px 24px;font-family:Montserrat,sans-serif;color:#2B2B2B}' +
   '.bnv-rf{background:#fff;border-radius:20px;max-width:560px;width:100%;padding:26px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25)}' +
   '.bnv-rf h2{font-size:24px;font-weight:800;margin:0 0 6px;color:#1F1D1A;line-height:1.2}' +
   '.bnv-rf .sub{font-size:14px;color:#4A453E;margin:0 0 18px}' +
@@ -397,7 +397,7 @@
   function abrirFormulario(pid, pedido) {
     var st = document.createElement('style'); st.textContent = CSS_FORM; document.head.appendChild(st);
     var h1 = document.querySelector('.js-product-name, h1');
-    var producto = h1 ? h1.textContent.trim() : 'tu producto';
+    var producto = h1 ? h1.textContent.trim().split(' | ')[0] : 'tu producto';
     var fondo = document.createElement('div'); fondo.className = 'bnv-rf-fondo';
     fondo.innerHTML = '<form class="bnv-rf" novalidate><button type="button" class="x" aria-label="Cerrar">×</button>' +
       '<h2>¿Cómo quedó tu baño?</h2><p class="sub">Contanos qué te pareció tu <b>' + esc(producto) + '</b>. Tu opinión ayuda a otras familias a elegir. Pedido n.º ' + esc(pedido) + '.</p>' +
