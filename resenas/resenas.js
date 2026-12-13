@@ -230,6 +230,7 @@
   '.bnv-rs-hc a{margin-top:auto;font-size:13px;font-weight:600;color:#001744;text-decoration:none}' +
   '.bnv-rs-hc a:hover{text-decoration:underline}';
 
+  var VIDEO_HOME = [177, 235];
   function pintarHome(caja, filas) {
     var elegidas = filas.filter(function (r) { var p = r.productos; return p && p.publicado && ((r.fotos && r.fotos.length) || (r.videos && r.videos.length)) && r.texto; });
     if (!elegidas.length) return;
@@ -250,7 +251,8 @@
       }
       var sello = r.origen === 'mercadolibre' ? 'Compra verificada en Mercado Libre' : 'Compra verificada';
       var el = document.createElement('article'); el.className = 'bnv-rs-hc';
-      var conVideo = r.videos && r.videos.length;
+      // [Willy 13/12] Solo 2 tarjetas con video (una entre las primeras 4 y otra más al fondo); el resto muestra la foto.
+      var conVideo = r.videos && r.videos.length && (VIDEO_HOME.indexOf(r.id) >= 0 || !(r.fotos && r.fotos.length));
       el.innerHTML = (conVideo
         ? '<div class="foto vid"><video src="' + esc(r.videos[0]) + '#t=1" muted playsinline preload="metadata"></video><button type="button" class="bnv-rs-play" aria-label="Ver video de ' + esc(nombre) + '">▶</button></div>'
         : '<div class="foto"><img src="' + esc(r.fotos[0]) + '" alt="' + esc(nombre) + ' en la casa de un cliente" loading="lazy"></div>') +
