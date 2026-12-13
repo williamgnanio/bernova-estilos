@@ -35,6 +35,7 @@
   '.bnv-rs-bar i b{display:block;height:100%;background:#B08D5B;border-radius:99px}' +
   '.bnv-rs-bar[disabled]{opacity:.45;cursor:default}' +
   '.bnv-rs-filtro{margin:18px 0 0;font-size:13px;color:#555;display:none}' +
+  '.bnv-rs-nota{margin:-6px 0 16px;font-size:13px;color:#6b665d}' +
   '.bnv-rs-filtro button{background:none;border:0;color:#001744;text-decoration:underline;cursor:pointer;font:inherit;padding:0 0 0 6px}' +
   '.bnv-rs-list{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}' +
   '@media(min-width:760px){.bnv-rs-list{grid-template-columns:1fr 1fr}}' +
@@ -75,10 +76,18 @@
     var st = document.createElement('style'); st.id = 'bnv-rs-css'; st.textContent = CSS; document.head.appendChild(st);
   }
 
+  // Mercado Libre junta las opiniones de todos los tamaños y colores de una misma línea, así que
+  // el tamaño/color de cada opinión no es confiable. En los productos de una línea se muestran
+  // las opiniones de toda la línea (como hace Mercado Libre); en el resto, las del producto.
+  var LINEAS = { 'classic-1': 'Classic 1 cajón', 'classic-2': 'Classic 2 cajones', duo: 'Duo', pocket: 'Pocket', tolva: 'Tolva colgante' };
+  function pedir(url) { return fetch(url, { headers: { apikey: SB_KEY } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function traer(productId) {
-    var url = SB_URL + '/rest/v1/resenas?select=id,estrellas,titulo,texto,nombre,fecha,fotos,videos,origen,destacada' +
-      '&tn_product_id=eq.' + encodeURIComponent(productId) + '&order=destacada.desc,fecha.desc&limit=1000';
-    return fetch(url, { headers: { apikey: SB_KEY } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    var campos = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,titulo,texto,nombre,fecha,fotos,videos,origen,destacada&order=destacada.desc,fecha.desc&limit=1000';
+    return pedir(SB_URL + '/rest/v1/productos?select=linea&id=eq.' + encodeURIComponent(productId)).then(function (p) {
+      var linea = p[0] && p[0].linea;
+      return pedir(campos + (linea ? '&linea=eq.' + encodeURIComponent(linea) : '&tn_product_id=eq.' + encodeURIComponent(productId)))
+        .then(function (lista) { lista.linea = linea; return lista; });
+    });
   }
 
   /* ---------- Visor de fotos y videos ---------- */
@@ -145,7 +154,8 @@
       barras += '<button type="button" class="bnv-rs-bar" data-e="' + e + '"' + (conteo[e] ? '' : ' disabled') + ' aria-label="Ver opiniones de ' + e + ' estrellas">' +
         '<span>' + e + ' ★</span><i><b style="width:' + pct + '%"></b></i><span>' + conteo[e] + '</span></button>';
     }
-    caja.innerHTML = '<h2>Lo que dicen quienes ya lo tienen</h2>' +
+    var nota = lista.linea && LINEAS[lista.linea] ? '<div class="bnv-rs-nota">Opiniones de toda la línea ' + LINEAS[lista.linea] + ', en todos sus tamaños y colores.</div>' : '';
+    caja.innerHTML = '<h2>Lo que dicen quienes ya lo tienen</h2>' + nota +
       '<div class="bnv-rs-head"><div class="bnv-rs-prom"><span class="bnv-rs-num">' + prom.toFixed(1).replace('.', ',') + '</span>' + estrellas(prom) + '<small>' + plural(n) + '</small></div>' +
       '<div class="bnv-rs-bars">' + barras + '</div></div>' +
       '<div class="bnv-rs-filtro">Mostrando opiniones de <strong></strong><button type="button">Ver todas</button></div>' +
@@ -172,8 +182,9 @@
   }
 
   /* ---------- Estrellas para Google: SOLO reseñas hechas en la web ---------- */
-  function schemaGoogle(lista) {
-    var web = lista.filter(function (r) { return r.origen === 'web'; });
+  function schemaGoogle(lista, pid) {
+    // Para Google: solo opiniones de la web y solo de este producto.
+    var web = lista.filter(function (r) { return r.origen === 'web' && String(r.tn_product_id) === String(pid); });
     if (!web.length) return;
     var prom = web.reduce(function (a, r) { return a + r.estrellas; }, 0) / web.length;
     var agg = { '@type': 'AggregateRating', ratingValue: (Math.round(prom * 10) / 10).toString(), reviewCount: String(web.length), bestRating: '5', worstRating: '1' };
@@ -215,23 +226,7 @@
   '.bnv-rs-hc a:hover{text-decoration:underline}';
 
   function pintarHome(caja, filas) {
-    // En la home van solo 5 estrellas, con foto, sin quejas ni "peros", una por producto.
-    // Orden: dos vanitorys y un complemento, y así hasta 12.
-    var NEG = /l[aá]stima|pero |chic[oa]|falt|lamentab|soporte|\bmal|demor|rot[oa]|problema|defect|pl[aá]stico|verde|aunque|s[oó]lo que|hubiera|deber[ií]a|reclam|cost[oó]|dif[ií]cil|ray[ao]|golpe|humedad|tard|tener en cuenta|ojo/i;
-    var vistos = {}, vani = [], otros = [], elegidas = [];
-    filas.forEach(function (r) {
-      var p = r.productos;
-      if (!p || !p.publicado || r.estrellas !== 5 || !(r.fotos && r.fotos.length) || !r.texto || r.texto.length < 40 || NEG.test(r.texto) || vistos[r.tn_product_id]) return;
-      vistos[r.tn_product_id] = 1;
-      (/^vanitory/i.test(p.nombre) ? vani : otros).push(r);
-    });
-    while (elegidas.length < 12 && (vani.length || otros.length)) {
-      if (vani.length) elegidas.push(vani.shift());
-      if (vani.length && elegidas.length < 12) elegidas.push(vani.shift());
-      if (otros.length && elegidas.length < 12) elegidas.push(otros.shift());
-    }
-    // [Willy 13/12] El carrusel arranca en la 7ª (fotos más lindas); las 6 primeras van al final.
-    if (elegidas.length > 6) elegidas = elegidas.slice(6).concat(elegidas.slice(0, 6));
+    var elegidas = filas.filter(function (r) { var p = r.productos; return p && p.publicado && r.fotos && r.fotos.length && r.texto; });
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
@@ -244,6 +239,10 @@
     var pista = caja.querySelector('.bnv-rs-pista');
     elegidas.forEach(function (r) {
       var nombre = String(r.productos.nombre).split(' | ')[0];
+      if (r.linea && LINEAS[r.linea]) {
+        var color = (nombre.match(/\b(Olmo|Blanco|Negro)\b/i) || [])[1];
+        nombre = (r.linea === 'tolva' ? 'Tolva colgante' : 'Vanitory ' + LINEAS[r.linea]) + (color ? ' · ' + color : '');
+      }
       var sello = r.origen === 'mercadolibre' ? 'Compra verificada en Mercado Libre' : 'Compra verificada';
       var el = document.createElement('article'); el.className = 'bnv-rs-hc';
       el.innerHTML = '<div class="foto"><img src="' + esc(r.fotos[0]) + '" alt="' + esc(nombre) + ' en la casa de un cliente" loading="lazy"></div>' +
@@ -295,10 +294,10 @@
 
   function iniciarHome(caja) {
     cargarCSS();
-    var url = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,texto,nombre,fecha,fotos,origen,productos(nombre,url,publicado)' +
-      '&destacada=eq.true&order=fecha.desc&limit=200';
-    fetch(url, { headers: { apikey: SB_KEY } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (filas) { pintarHome(caja, filas); })
+    // Carrusel = reseñas con orden_home (elegidas y ordenadas a mano, fotos revisadas).
+    var url = SB_URL + '/rest/v1/resenas?select=id,tn_product_id,estrellas,texto,nombre,fecha,fotos,origen,linea,orden_home,productos(nombre,url,publicado)' +
+      '&orden_home=not.is.null&order=orden_home.asc&limit=24';
+    pedir(url).then(function (filas) { pintarHome(caja, filas); })
       .catch(function (e) { if (window.console) console.warn('Bernova reseñas (home):', e); });
   }
 
@@ -308,7 +307,7 @@
     var pid = window.LS && LS.product && LS.product.id;
     if (!pid) return;
     cargarCSS();
-    traer(pid).then(function (lista) { pintarFicha(lista); schemaGoogle(lista); })
+    traer(pid).then(function (lista) { pintarFicha(lista); schemaGoogle(lista, pid); })
       .catch(function (e) { if (window.console) console.warn('Bernova reseñas:', e); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
