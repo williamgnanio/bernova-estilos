@@ -202,10 +202,12 @@
   /* ---------- Carrusel de destacadas (home) ---------- */
   var CSS_HOME = '' +
   '.bnv-rs-home{max-width:1200px;margin:0 auto;padding:56px 16px;font-family:Montserrat,sans-serif;color:#2B2B2B}' +
-  '.bnv-rs-home-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}' +
-  '.bnv-rs-home h2{font-weight:700;letter-spacing:-0.02em;font-size:clamp(1.5rem,4vw,2.1rem);margin:6px 0 0}' +
-  '.bnv-rs-home .bnv-rs-eti{font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:.7rem;color:#B08D5B}' +
-  '.bnv-rs-home .bnv-rs-resu{font-size:14px;margin-top:8px;color:#555}' +
+  /* Encabezado con el mismo código visual que "Para cada baño de la casa" */
+  '.bnv-rs-home-head{text-align:center;margin-bottom:28px}' +
+  '.bnv-rs-home .bnv-rs-eti{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#00257A;margin:0 0 14px}' +
+  '.bnv-rs-home .bnv-rs-eti:before,.bnv-rs-home .bnv-rs-eti:after{content:"";width:28px;height:2px;background:#00257A}' +
+  '.bnv-rs-home h2{font-size:clamp(28px,4.2vw,44px);font-weight:800;line-height:1.15;letter-spacing:0;margin:0 0 12px;color:#1F1D1A}' +
+  '.bnv-rs-home .bnv-rs-resu{font-size:14px;font-weight:300;color:#4A453E}' +
   '.bnv-rs-marco{position:relative}' +
   '.bnv-rs-marco>button{position:absolute;top:var(--bnv-ft,40%);transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font-size:22px;line-height:1;color:#001744;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,transform .2s}' +
   '.bnv-rs-marco>button:hover{background:#001744;color:#fff;transform:translateY(-50%) scale(1.06)}' +
@@ -230,7 +232,7 @@
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
-    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Esto opinan nuestros clientes</h2>' +
+    caja.innerHTML = '<div class="bnv-rs-home-head"><div><p class="bnv-rs-eti">Clientes reales</p><br><h2>Esto opinan nuestros clientes.</h2>' +
       '<div class="bnv-rs-resu">Fotos reales, de compras verificadas</div></div></div>' +
       '<div class="bnv-rs-marco"><button type="button" class="ant" aria-label="Anterior">‹</button>' +
       '<div class="bnv-rs-pista"></div>' +
