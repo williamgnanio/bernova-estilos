@@ -335,11 +335,177 @@
       .catch(function (e) { if (window.console) console.warn('Bernova reseñas (home):', e); });
   }
 
+  /* ---------- Fase 3: formulario para clientes de la web ----------
+     Link que manda Bernie: <url del producto>?resena=<número de pedido>
+     La reseña entra como "pendiente" y solo se publica cuando Willy o Ana la aprueban. */
+  var CSS_FORM = '' +
+  '.bnv-rf-fondo{position:fixed;inset:0;background:rgba(0,23,68,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;font-family:Montserrat,sans-serif;color:#2B2B2B}' +
+  '.bnv-rf{background:#fff;border-radius:20px;max-width:560px;width:100%;padding:26px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25)}' +
+  '.bnv-rf h2{font-size:24px;font-weight:800;margin:0 0 6px;color:#1F1D1A;line-height:1.2}' +
+  '.bnv-rf .sub{font-size:14px;color:#4A453E;margin:0 0 18px}' +
+  '.bnv-rf .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:28px;cursor:pointer;color:#555}' +
+  '.bnv-rf label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}' +
+  '.bnv-rf input[type=text],.bnv-rf input[type=email],.bnv-rf textarea{width:100%;box-sizing:border-box;border:1px solid #d9d3c7;border-radius:12px;padding:12px;font:inherit;font-size:15px}' +
+  '.bnv-rf textarea{min-height:110px;resize:vertical}' +
+  '.bnv-rf .est{display:flex;gap:6px}' +
+  '.bnv-rf .est button{border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:#ddd5c6;padding:0}' +
+  '.bnv-rf .est button.on{color:#B08D5B}' +
+  '.bnv-rf .ayuda{font-size:12px;color:#777;margin-top:4px}' +
+  '.bnv-rf .miniaturas{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}' +
+  '.bnv-rf .miniaturas span{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#f2efe9;display:flex;align-items:center;justify-content:center;font-size:11px}' +
+  '.bnv-rf .miniaturas img{width:100%;height:100%;object-fit:cover}' +
+  '.bnv-rf .enviar{margin-top:22px;width:100%;border:0;border-radius:999px;background:#001744;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:15px;cursor:pointer}' +
+  '.bnv-rf .enviar[disabled]{opacity:.6;cursor:wait}' +
+  '.bnv-rf .error{color:#a3261b;font-size:14px;margin-top:12px}' +
+  '.bnv-rf .ok{text-align:center;padding:20px 0}' +
+  '.bnv-rf .ok b{display:block;font-size:22px;margin-bottom:8px}';
+
+  var MOTIVOS = {
+    pedido: 'El número de pedido no es válido. Revisá el link que te mandamos.',
+    producto: 'No encontramos este producto. Escribinos por WhatsApp y lo resolvemos.',
+    estrellas: 'Elegí cuántas estrellas le das.',
+    texto: 'Contanos un poco más (al menos 10 letras).',
+    nombre: 'Escribí tu nombre.',
+    archivos: 'Hubo un problema con las fotos. Probá con menos o más livianas.',
+    repetida: 'Ya recibimos tu opinión de este producto. ¡Gracias!'
+  };
+
+  // Achica las fotos en el navegador (máx. 1600 px, JPG) para que suban rápido y se vean en cualquier equipo.
+  function achicar(file) {
+    return new Promise(function (ok) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { ok(b || file); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ok(file); };
+      img.src = url;
+    });
+  }
+  function subir(blob, nombre) {
+    return fetch(SB_URL + '/storage/v1/object/resenas/web/' + nombre, {
+      method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'false' }, body: blob
+    }).then(function (r) { if (!r.ok) throw new Error('subida ' + r.status); return SB_URL + '/storage/v1/object/public/resenas/web/' + nombre; });
+  }
+  function rpc(fn, datos) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || r.status); return j; }); });
+  }
+
+  function abrirFormulario(pid, pedido) {
+    var st = document.createElement('style'); st.textContent = CSS_FORM; document.head.appendChild(st);
+    var h1 = document.querySelector('.js-product-name, h1');
+    var producto = h1 ? h1.textContent.trim() : 'tu producto';
+    var fondo = document.createElement('div'); fondo.className = 'bnv-rf-fondo';
+    fondo.innerHTML = '<form class="bnv-rf" novalidate><button type="button" class="x" aria-label="Cerrar">×</button>' +
+      '<h2>¿Cómo quedó tu baño?</h2><p class="sub">Contanos qué te pareció tu <b>' + esc(producto) + '</b>. Tu opinión ayuda a otras familias a elegir. Pedido n.º ' + esc(pedido) + '.</p>' +
+      '<label>Tu calificación</label><div class="est" role="radiogroup" aria-label="Calificación">' +
+      [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' estrella' + (n > 1 ? 's' : '') + '">★</button>'; }).join('') + '</div>' +
+      '<label for="bnv-rf-texto">Tu opinión</label><textarea id="bnv-rf-texto" maxlength="2000" placeholder="¿Qué te gustó? ¿Cómo fue la instalación? ¿Cómo quedó?"></textarea>' +
+      '<label for="bnv-rf-fotos">Fotos de cómo quedó (opcional, hasta 6)</label><input id="bnv-rf-fotos" type="file" accept="image/*" multiple>' +
+      '<div class="miniaturas"></div>' +
+      '<label for="bnv-rf-video">Un video (opcional, hasta 50 MB)</label><input id="bnv-rf-video" type="file" accept="video/mp4,video/quicktime,video/*">' +
+      '<label for="bnv-rf-nombre">Tu nombre (así aparece en la reseña)</label><input id="bnv-rf-nombre" type="text" maxlength="60" placeholder="Ej.: Laura G.">' +
+      '<label for="bnv-rf-email">Tu email (opcional, no se publica)</label><input id="bnv-rf-email" type="email" maxlength="120">' +
+      '<button type="submit" class="enviar">Enviar mi opinión</button><div class="error" role="alert"></div></form>';
+    document.body.appendChild(fondo);
+    var f = fondo.querySelector('form'), err = f.querySelector('.error'), btn = f.querySelector('.enviar'), estrellasSel = 0;
+    function cerrar() { fondo.remove(); }
+    f.querySelector('.x').addEventListener('click', cerrar);
+    [].forEach.call(f.querySelectorAll('.est button'), function (b) {
+      b.addEventListener('click', function () {
+        estrellasSel = +b.getAttribute('data-n');
+        [].forEach.call(f.querySelectorAll('.est button'), function (o) { o.className = +o.getAttribute('data-n') <= estrellasSel ? 'on' : ''; });
+      });
+    });
+    var inFotos = f.querySelector('#bnv-rf-fotos'), mini = f.querySelector('.miniaturas');
+    inFotos.addEventListener('change', function () {
+      mini.innerHTML = '';
+      [].slice.call(inFotos.files, 0, 6).forEach(function (fl) { var s = document.createElement('span'); s.innerHTML = '<img alt="">'; s.firstChild.src = URL.createObjectURL(fl); mini.appendChild(s); });
+      if (inFotos.files.length > 6) err.textContent = 'Se van a subir solo las primeras 6 fotos.';
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); err.textContent = '';
+      var texto = f.querySelector('#bnv-rf-texto').value.trim(), nombre = f.querySelector('#bnv-rf-nombre').value.trim();
+      var email = f.querySelector('#bnv-rf-email').value.trim(), video = f.querySelector('#bnv-rf-video').files[0];
+      if (!estrellasSel) { err.textContent = MOTIVOS.estrellas; return; }
+      if (texto.length < 10) { err.textContent = MOTIVOS.texto; return; }
+      if (nombre.length < 2) { err.textContent = MOTIVOS.nombre; return; }
+      if (video && video.size > 50 * 1024 * 1024) { err.textContent = 'El video pesa más de 50 MB. Probá con uno más corto.'; return; }
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      var base = pedido + '-' + pid + '-' + Date.now().toString(36);
+      var fotos = [].slice.call(inFotos.files, 0, 6);
+      Promise.all(fotos.map(function (fl, i) { return achicar(fl).then(function (b) { return subir(b, base + '-' + (i + 1) + '.jpg'); }); }))
+        .then(function (urlsFotos) {
+          var pv = video ? subir(video, base + '-video.' + ((/\.mov$/i.test(video.name) || /quicktime/.test(video.type)) ? 'mov' : 'mp4')) : Promise.resolve(null);
+          return pv.then(function (urlVideo) {
+            return rpc('crear_resena', { p_producto: +pid, p_pedido: pedido, p_estrellas: estrellasSel, p_texto: texto, p_nombre: nombre,
+              p_email: email || null, p_fotos: urlsFotos, p_videos: urlVideo ? [urlVideo] : [] });
+          });
+        })
+        .then(function (res) {
+          if (!res || !res.ok) { err.textContent = MOTIVOS[res && res.motivo] || 'No se pudo enviar. Probá de nuevo en un rato.'; btn.disabled = false; btn.textContent = 'Enviar mi opinión'; return; }
+          f.innerHTML = '<div class="ok"><b>¡Gracias, ' + esc(nombre.split(' ')[0]) + '!</b>Recibimos tu opinión. La vamos a publicar en la web en los próximos días.</div>' +
+            '<button type="button" class="enviar">Cerrar</button>';
+          f.querySelector('.enviar').addEventListener('click', cerrar);
+        })
+        .catch(function (e2) {
+          if (window.console) console.warn('Bernova reseñas (formulario):', e2);
+          err.textContent = 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'; btn.disabled = false; btn.textContent = 'Enviar mi opinión';
+        });
+    });
+  }
+
+  /* ---------- Moderación: bernova.com.ar/#moderar=<clave> (link de Willy y Ana) ---------- */
+  function abrirModeracion(clave) {
+    var st = document.createElement('style'); st.textContent = CSS_FORM +
+      '.bnv-md{max-width:760px}.bnv-md article{border:1px solid #ece8e0;border-radius:14px;padding:14px;margin-top:14px}' +
+      '.bnv-md .meta{font-size:12px;color:#777;margin:4px 0 8px}.bnv-md .fotos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}' +
+      '.bnv-md .fotos img,.bnv-md .fotos video{width:110px;height:110px;object-fit:cover;border-radius:8px;background:#000}' +
+      '.bnv-md .acc{display:flex;gap:8px;margin-top:10px}.bnv-md .acc button{flex:1;border:0;border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer}' +
+      '.bnv-md .si{background:#2f6b3b;color:#fff}.bnv-md .no{background:#eee;color:#a3261b}';
+    document.head.appendChild(st);
+    var fondo = document.createElement('div'); fondo.className = 'bnv-rf-fondo';
+    fondo.innerHTML = '<div class="bnv-rf bnv-md"><button type="button" class="x" aria-label="Cerrar">×</button><h2>Reseñas para revisar</h2>' +
+      '<p class="sub">Antes de aprobar, fijate en el panel de la tienda que el número de pedido exista y sea de ese producto.</p><div class="lista">Cargando…</div></div>';
+    document.body.appendChild(fondo);
+    fondo.querySelector('.x').addEventListener('click', function () { fondo.remove(); history.replaceState(null, '', location.pathname + location.search); });
+    var lista = fondo.querySelector('.lista');
+    rpc('resenas_pendientes', { p_clave: clave }).then(function (filas) {
+      if (!filas.length) { lista.innerHTML = '<p>No hay reseñas nuevas para revisar. 🎉</p>'; return; }
+      lista.innerHTML = '';
+      filas.forEach(function (r) {
+        var el = document.createElement('article');
+        el.innerHTML = '<div>' + estrellas(r.estrellas) + ' <b>' + esc(r.nombre) + '</b></div>' +
+          '<div class="meta">Pedido n.º ' + esc(r.pedido) + (r.email ? ' · ' + esc(r.email) : '') + ' · ' + esc(new Date(r.fecha).toLocaleString('es-AR')) +
+          '<br><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(String(r.producto || '').split(' | ')[0]) + '</a></div>' +
+          '<p style="margin:0;white-space:pre-line">' + esc(r.texto) + '</p>' +
+          '<div class="fotos">' + (r.fotos || []).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt=""></a>'; }).join('') +
+          (r.videos || []).map(function (u) { return '<video src="' + esc(u) + '" controls playsinline preload="metadata"></video>'; }).join('') + '</div>' +
+          '<div class="acc"><button type="button" class="si">Aprobar y publicar</button><button type="button" class="no">Rechazar</button></div>';
+        function decidir(estado) {
+          rpc('moderar_resena', { p_clave: clave, p_id: r.id, p_estado: estado }).then(function () {
+            el.innerHTML = '<p>' + (estado === 'aprobada' ? '✅ Aprobada: ya se ve en la ficha.' : '❌ Rechazada: no se publica.') + '</p>';
+          }).catch(function () { alert('No se pudo guardar. Probá de nuevo.'); });
+        }
+        el.querySelector('.si').addEventListener('click', function () { decidir('aprobada'); });
+        el.querySelector('.no').addEventListener('click', function () { decidir('rechazada'); });
+        lista.appendChild(el);
+      });
+    }).catch(function () { lista.innerHTML = '<p>El link de revisión no es válido.</p>'; });
+  }
+
   function iniciar() {
+    var mod = /[#&]moderar=([0-9a-f]{32,})/.exec(location.hash);
+    if (mod) abrirModeracion(mod[1]);
     var home = document.getElementById('bnv-resenas-home');
     if (home) iniciarHome(home);
     var pid = window.LS && LS.product && LS.product.id;
     if (!pid) return;
+    var pedido = /[?&]resena=([0-9]{1,12})\b/.exec(location.search);
+    if (pedido) abrirFormulario(pid, pedido[1]);
     cargarCSS();
     traer(pid).then(function (lista) { pintarFicha(lista); schemaGoogle(lista, pid); })
       .catch(function (e) { if (window.console) console.warn('Bernova reseñas:', e); });
