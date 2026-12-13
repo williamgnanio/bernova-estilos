@@ -195,10 +195,14 @@
   '.bnv-rs-home h2{font-weight:700;letter-spacing:-0.02em;font-size:clamp(1.5rem,4vw,2.1rem);margin:6px 0 0}' +
   '.bnv-rs-home .bnv-rs-eti{font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:.7rem;color:#B08D5B}' +
   '.bnv-rs-home .bnv-rs-resu{font-size:14px;margin-top:8px;color:#555}' +
-  '.bnv-rs-flechas{display:none;gap:8px}' +
-  '@media(min-width:760px){.bnv-rs-flechas{display:flex}}' +
-  '.bnv-rs-flechas button{width:44px;height:44px;border-radius:50%;border:1px solid #2B2B2B;background:#fff;cursor:pointer;font-size:20px;color:#2B2B2B}' +
-  '.bnv-rs-flechas button:hover{background:#2B2B2B;color:#fff}' +
+  '.bnv-rs-marco{position:relative}' +
+  '.bnv-rs-marco>button{position:absolute;top:var(--bnv-ft,40%);transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font-size:22px;line-height:1;color:#001744;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,transform .2s}' +
+  '.bnv-rs-marco>button:hover{background:#001744;color:#fff;transform:translateY(-50%) scale(1.06)}' +
+  '.bnv-rs-marco>.ant{left:6px}.bnv-rs-marco>.sig{right:6px}' +
+  '@media(min-width:760px){.bnv-rs-marco>button{width:46px;height:46px}.bnv-rs-marco>.ant{left:-18px}.bnv-rs-marco>.sig{right:-18px}}' +
+  '.bnv-rs-puntos{display:flex;justify-content:center;gap:6px;margin-top:10px}' +
+  '.bnv-rs-puntos span{width:7px;height:7px;border-radius:999px;background:#d9d3c7;transition:width .35s,background .35s}' +
+  '.bnv-rs-puntos span.on{width:22px;background:#B08D5B}' +
   '.bnv-rs-pista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}' +
   '.bnv-rs-pista::-webkit-scrollbar{display:none}' +
   '.bnv-rs-hc{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:#fff;border:1px solid #ece8e0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}' +
@@ -231,10 +235,12 @@
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
-    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Así quedaron sus baños</h2>' +
-      '<div class="bnv-rs-resu">Fotos y opiniones de clientes que ya tienen su Bernova</div></div>' +
-      '<div class="bnv-rs-flechas"><button type="button" class="ant" aria-label="Anteriores">‹</button><button type="button" class="sig" aria-label="Siguientes">›</button></div></div>' +
-      '<div class="bnv-rs-pista"></div>';
+    caja.innerHTML = '<div class="bnv-rs-home-head"><div><span class="bnv-rs-eti">Clientes reales</span><h2>Estos son los baños y opiniones de los clientes de Bernova</h2>' +
+      '<div class="bnv-rs-resu">Fotos reales, de compras verificadas</div></div></div>' +
+      '<div class="bnv-rs-marco"><button type="button" class="ant" aria-label="Anterior">‹</button>' +
+      '<div class="bnv-rs-pista"></div>' +
+      '<button type="button" class="sig" aria-label="Siguiente">›</button></div>' +
+      '<div class="bnv-rs-puntos" aria-hidden="true"></div>';
     var pista = caja.querySelector('.bnv-rs-pista');
     elegidas.forEach(function (r) {
       var nombre = String(r.productos.nombre).split(' | ')[0];
@@ -247,9 +253,44 @@
       el.querySelector('.foto').addEventListener('click', function () { visor(r.fotos.map(function (u) { return { u: u, v: 0 }; }), 0); });
       pista.appendChild(el);
     });
+    var marco = caja.querySelector('.bnv-rs-marco'), puntos = caja.querySelector('.bnv-rs-puntos');
+    var n = elegidas.length;
+    for (var i = 0; i < n; i++) puntos.appendChild(document.createElement('span'));
     function paso() { var c = pista.querySelector('.bnv-rs-hc'); return c ? c.getBoundingClientRect().width + 16 : 300; }
-    caja.querySelector('.ant').addEventListener('click', function () { pista.scrollBy({ left: -paso(), behavior: 'smooth' }); });
-    caja.querySelector('.sig').addEventListener('click', function () { pista.scrollBy({ left: paso(), behavior: 'smooth' }); });
+    function alFinal() { return pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 8; }
+    // Flechas a la altura del medio de las fotos.
+    function ubicarFlechas() { var f = pista.querySelector('.foto'); if (f) marco.style.setProperty('--bnv-ft', (f.offsetHeight / 2 + 4) + 'px'); }
+    function marcar() {
+      var k = alFinal() ? n - 1 : Math.round(pista.scrollLeft / paso());
+      [].forEach.call(puntos.children, function (s, j) { s.className = j === k ? 'on' : ''; });
+    }
+    function avanzar(dir) {
+      if (dir > 0 && alFinal()) pista.scrollTo({ left: 0, behavior: 'smooth' });
+      else if (dir < 0 && pista.scrollLeft <= 4) pista.scrollTo({ left: pista.scrollWidth, behavior: 'smooth' });
+      else pista.scrollBy({ left: dir * paso(), behavior: 'smooth' });
+    }
+    // Avanza solo hacia la izquierda cada 3,5 s; se frena mientras la persona lo toca o pasa el mouse,
+    // cuando no está a la vista o con la pestaña oculta. No se mueve si el sistema pide menos movimiento.
+    var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var visible = false, encima = false, pausaHasta = 0;
+    function pausar() { pausaHasta = Date.now() + 8000; }
+    caja.querySelector('.ant').addEventListener('click', function () { pausar(); avanzar(-1); });
+    caja.querySelector('.sig').addEventListener('click', function () { pausar(); avanzar(1); });
+    marco.addEventListener('mouseenter', function () { encima = true; });
+    marco.addEventListener('mouseleave', function () { encima = false; });
+    pista.addEventListener('pointerdown', pausar);
+    pista.addEventListener('touchstart', pausar, { passive: true });
+    pista.addEventListener('scroll', function () { window.requestAnimationFrame(marcar); }, { passive: true });
+    window.addEventListener('resize', ubicarFlechas);
+    var img0 = pista.querySelector('.foto img'); if (img0) img0.addEventListener('load', ubicarFlechas);
+    ubicarFlechas(); marcar();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(pista);
+    } else visible = true;
+    if (!quieto) setInterval(function () {
+      if (!visible || encima || document.hidden || Date.now() < pausaHasta) return;
+      avanzar(1);
+    }, 3500);
   }
 
   function iniciarHome(caja) {
