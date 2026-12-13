@@ -226,6 +226,8 @@
       if (vani.length && elegidas.length < 12) elegidas.push(vani.shift());
       if (otros.length && elegidas.length < 12) elegidas.push(otros.shift());
     }
+    // [Willy 13/12] El carrusel arranca en la 7ª (fotos más lindas); las 6 primeras van al final.
+    if (elegidas.length > 6) elegidas = elegidas.slice(6).concat(elegidas.slice(0, 6));
     if (!elegidas.length) return;
     var st = document.createElement('style'); st.textContent = CSS_HOME; document.head.appendChild(st);
     caja.className = 'bnv-rs-home';
