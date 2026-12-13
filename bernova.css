@@ -226,7 +226,7 @@ body:has(.bnv-pag) #ns-section-page_content{padding-top:0}
 .bnv-carrusel .bnv-quote .qmark{font-size:1.8rem}
 .bnv-carrusel .bnv-quote p{font-size:0.84rem}
 .bnv-carrusel .bnv-quote .who{margin-top:12px;font-size:0.84rem}
-@keyframes bnv-desliza{from{transform:translateX(calc(-50% - 9px))}to{transform:translateX(0)}}
+@keyframes bnv-desliza{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 9px))}}
 @media(prefers-reduced-motion:reduce){.bnv-carrusel{overflow-x:auto}.bnv-carrusel .pista{animation:none}}
 
 /* ===== FIN PÁGINAS PRO Y WHATSAPP ===== */
