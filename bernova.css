@@ -78,3 +78,155 @@ body.bnv-noscroll{overflow:hidden}
 .bnv-modal-box iframe{width:100%!important;height:100%!important;min-height:0!important;border:0;display:block}
 .bnv-modal-x{position:absolute;top:10px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#F4F1EB;color:#2B2B2B;font-size:22px;line-height:38px;cursor:pointer}
 /* ===== FIN PÁGINA SHOWROOMS ===== */
+
+/* ===== PÁGINAS PRO Y WHATSAPP (13/12/2026) ===== */
+/* ===== PÁGINAS BERNOVA PRO Y ATENCIÓN POR WHATSAPP (12/12/2026) ===== */
+/* Reusa .bnv-hero, .bnv-sec, .bnv-sec-head, .bnv-cards, .bnv-card, .bnv-fotos, .bnv-quote, .bnv-cierre del bloque Showrooms */
+body:has(.bnv-pag){overflow-x:hidden}
+body:has(.bnv-pag) .breadcrumbs,body:has(.bnv-pag) .page-header-title,body:has(.bnv-pag) .section-page-header{display:none}
+body:has(.bnv-pag) #ns-section-page_content{padding-top:0}
+.bnv-pag{width:100%;font-family:'Montserrat',sans-serif;font-weight:400;color:#2B2B2B;text-align:left;line-height:1.5}
+.bnv-pag .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.bnv-pag h1,.bnv-pag h2,.bnv-pag h3{font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:-0.02em;color:#2B2B2B;margin:0}
+.bnv-pag p{margin:0}
+.bnv-pag ul,.bnv-pag ol{margin:0;padding:0;list-style:none}
+.bnv-pag a{text-decoration:none}
+.bnv-pag .piedra{background:#F4F1EB}
+.bnv-pag .bnv-hero h1{color:#fff}
+/* Botones */
+.bnv-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.bnv-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:13px 28px;border-radius:999px;font-weight:600;font-size:0.95rem;border:1px solid transparent;cursor:pointer}
+.bnv-btn.blanco{background:#fff;color:#00257A}
+.bnv-btn.contorno{border-color:rgba(255,255,255,0.8);color:#fff;background:rgba(255,255,255,0.08)}
+.bnv-btn.azul{background:#00257A;color:#fff}
+.bnv-btn.azul:hover{background:#001744}
+.bnv-btn.linea{border-color:#00257A;color:#00257A;background:#fff}
+.bnv-btn.wsp{background:#1FA855;color:#fff}
+.bnv-btn.wsp:hover{background:#178a45}
+.bnv-btn svg{width:18px;height:18px;flex:none}
+/* Franja de datos */
+.bnv-franja{background:#00257A;color:#fff}
+.bnv-franja .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.bnv-franja .dato{padding:26px 12px}
+.bnv-franja .dato+.dato{border-left:1px solid rgba(255,255,255,0.18)}
+.bnv-franja strong{display:block;font-size:1.15rem;font-weight:700}
+.bnv-franja span{font-size:0.82rem;font-weight:300;color:#d8d5ce}
+@media(max-width:700px){.bnv-franja .wrap{grid-template-columns:1fr}.bnv-franja .dato+.dato{border-left:0;border-top:1px solid rgba(255,255,255,0.18)}.bnv-franja .dato{padding:16px 12px}}
+/* Etiqueta con rayitas sobre el título */
+.bnv-pag .rotulo{display:flex;align-items:center;justify-content:center;gap:12px;font-size:0.7rem;font-weight:600;letter-spacing:0.25em;text-transform:uppercase;color:#B08D5B;margin-bottom:12px}
+.bnv-pag .rotulo::before,.bnv-pag .rotulo::after{content:"";width:28px;height:1px;background:#B08D5B}
+.bnv-hero .rotulo{color:#d8d5ce}.bnv-hero .rotulo::before,.bnv-hero .rotulo::after{background:#d8d5ce}
+/* Grillas de tarjetas */
+.bnv-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.bnv-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.bnv-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.bnv-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bnv-g4,.bnv-g3{grid-template-columns:1fr}}
+.bnv-tile{background:#fff;border-radius:16px;padding:26px 22px;box-shadow:0 8px 30px rgba(0,23,68,0.07)}
+.bnv-tile .ico{width:44px;height:44px;border-radius:12px;background:#F4F1EB;color:#00257A;display:flex;align-items:center;justify-content:center}
+.bnv-tile .ico svg{width:22px;height:22px}
+.bnv-tile h3{font-size:1.05rem;margin-top:16px}
+.bnv-tile p{font-size:0.9rem;font-weight:300;color:#555;margin-top:6px}
+.bnv-tile.destacada{outline:2px solid #B08D5B}
+/* Pasos */
+.bnv-pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:paso}
+.bnv-pasos.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.bnv-pasos,.bnv-pasos.tres{grid-template-columns:1fr}}
+.bnv-pasos li{position:relative;padding-top:58px}
+.bnv-pasos li::before{counter-increment:paso;content:counter(paso);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;background:#00257A;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bnv-pasos li::after{content:"";position:absolute;top:21px;left:54px;right:-10px;height:1px;background:#d8d5ce}
+.bnv-pasos li:last-child::after{display:none}
+@media(max-width:820px){.bnv-pasos li::after{display:none}.bnv-pasos li{padding-top:0;padding-left:58px;min-height:42px}}
+.bnv-pasos h3{font-size:1.02rem}
+.bnv-pasos p{font-size:0.9rem;font-weight:300;color:#555;margin-top:6px}
+/* Líneas */
+.bnv-lineas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.bnv-lineas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bnv-linea{display:block;background:#fff;border-radius:16px;padding:22px 18px;color:#2B2B2B;border:1px solid #ebe7df}
+.bnv-linea:hover{border-color:#00257A}
+.bnv-linea strong{display:block;font-weight:700;font-size:1.05rem;color:#00257A}
+.bnv-linea span{display:block;font-size:0.85rem;font-weight:300;color:#555;margin-top:6px}
+.bnv-linea em{display:block;font-style:normal;font-size:0.8rem;font-weight:600;color:#B08D5B;margin-top:14px}
+/* Banda azul */
+.bnv-banda{background:#00257A;color:#fff;text-align:center;padding:56px 16px}
+.bnv-banda h2{color:#fff!important;font-size:clamp(1.5rem,3.6vw,2.1rem)}
+.bnv-banda p{color:#d8d5ce;font-weight:300;margin-top:10px}
+.bnv-pag .piedra .bnv-quote{background:#fff}
+/* Galería de clientes */
+.bnv-pag .bnv-fotos .cap{color:#555;font-weight:400}
+/* ===== Atención por WhatsApp ===== */
+.bnv-wh{background:#00257A;color:#fff;width:100vw;margin-left:calc(50% - 50vw)}
+.bnv-wh .wrap{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:64px}
+@media(max-width:820px){.bnv-wh .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:44px}}
+.bnv-wh .rotulo{justify-content:flex-start;color:#d8d5ce}.bnv-wh .rotulo::before{display:none}.bnv-wh .rotulo::after{background:#d8d5ce}
+.bnv-wh h1{color:#fff!important;font-size:clamp(2rem,5vw,3.1rem);line-height:1.08}
+.bnv-wh p.baj{color:#f2efe9;font-weight:300;font-size:1.08rem;margin-top:16px;max-width:520px}
+.bnv-wh .bnv-btns{justify-content:flex-start}
+.bnv-wh .hora{margin-top:14px;font-size:0.85rem;color:#d8d5ce;font-weight:300}
+.bnv-chat{background:#ECE5DD;border-radius:26px;padding:18px 14px 22px;max-width:360px;justify-self:center;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);border:8px solid #0d1a3a}
+.bnv-chat .top{display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;margin:-18px -14px 14px;padding:12px 14px;border-radius:18px 18px 0 0;font-size:0.85rem;font-weight:600}
+.bnv-chat .top i{width:30px;height:30px;border-radius:50%;background:#fff;display:block;flex:none}
+.bnv-chat .top small{display:block;font-weight:300;font-size:0.72rem;opacity:0.85}
+.bnv-chat .m{max-width:82%;padding:8px 11px;border-radius:10px;font-size:0.84rem;line-height:1.4;margin-top:8px;color:#222}
+.bnv-chat .yo{background:#DCF8C6;margin-left:auto;border-top-right-radius:2px}
+.bnv-chat .ella{background:#fff;border-top-left-radius:2px}
+.bnv-chat .nota{font-size:0.68rem;color:#666;text-align:center;margin-top:12px}
+.bnv-promo{background:#F4F1EB;border-bottom:1px solid #e6e1d7}
+.bnv-promo .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding-top:16px;padding-bottom:16px;font-size:0.9rem}
+.bnv-promo b{color:#00257A}
+.bnv-motivos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:860px;margin:0 auto}
+@media(max-width:620px){.bnv-motivos{grid-template-columns:1fr}}
+.bnv-motivo{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e6e1d7;border-radius:16px;padding:18px 20px;color:#2B2B2B;min-height:76px}
+.bnv-motivo:hover{border-color:#1FA855;box-shadow:0 8px 24px rgba(0,23,68,0.08)}
+.bnv-motivo .ico{width:42px;height:42px;border-radius:50%;background:#e8f6ee;color:#1FA855;display:flex;align-items:center;justify-content:center;flex:none}
+.bnv-motivo .ico svg{width:20px;height:20px}
+.bnv-motivo strong{display:block;font-size:0.98rem;font-weight:600}
+.bnv-motivo span{display:block;font-size:0.82rem;font-weight:300;color:#666;margin-top:2px}
+.bnv-motivo.otro .ico{background:#F4F1EB;color:#00257A}
+.bnv-faq{max-width:760px;margin:0 auto}
+.bnv-faq details{border-bottom:1px solid #e6e1d7;padding:18px 4px}
+.bnv-faq summary{cursor:pointer;font-weight:600;font-size:1rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.bnv-faq summary::-webkit-details-marker{display:none}
+.bnv-faq summary::after{content:"+";color:#B08D5B;font-size:1.3rem;line-height:1}
+.bnv-faq details[open] summary::after{content:"–"}
+.bnv-faq details p{margin-top:10px;font-weight:300;color:#555;font-size:0.93rem}
+/* ===== FIN PÁGINAS PRO Y WHATSAPP ===== */
+/* Capturas de la propuesta: sin recorte */
+.bnv-pro .bnv-cards .bnv-foto img{aspect-ratio:16/9;object-fit:cover;object-position:top}
+.bnv-pro .bnv-cards .bnv-foto{box-shadow:0 8px 30px rgba(0,23,68,0.08)}
+/* Beneficio próximo: diseño con IA */
+.bnv-ia{margin-top:20px;display:flex;gap:22px;align-items:flex-start;background:#00257A;color:#fff;border-radius:16px;padding:28px 30px}
+.bnv-ia h3{color:#fff!important;font-size:1.15rem}
+.bnv-ia p{color:#d8d5ce;font-weight:300;font-size:0.92rem;margin-top:8px;max-width:720px}
+.bnv-ia .pronto{flex:none;background:#B08D5B;color:#fff;border-radius:999px;padding:6px 14px;font-size:0.68rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:620px){.bnv-ia{flex-direction:column;gap:14px;padding:24px 22px}}
+.bnv-ia{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,0.9fr);align-items:center}
+.bnv-ia img{width:100%;border-radius:12px;display:block;margin:0;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+@media(max-width:900px){.bnv-ia{grid-template-columns:1fr}.bnv-ia .pronto{justify-self:start}}
+.bnv-ia{grid-template-columns:minmax(0,1fr) minmax(0,0.9fr);gap:30px}
+.bnv-ia .pronto{display:inline-block;margin-bottom:12px}
+@media(max-width:900px){.bnv-ia{grid-template-columns:1fr}}
+.bnv-linea img{display:block;width:72%;max-width:150px;aspect-ratio:1/1;object-fit:cover;border-radius:10px;margin:14px auto 0}
+.bnv-linea .tag{display:inline-block;font-size:0.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#B08D5B;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.bnv-linea{display:flex;flex-direction:column}
+.bnv-linea .tag{align-self:flex-start}
+.bnv-linea img{margin-top:auto;padding-top:14px;box-sizing:content-box}
+.bnv-linea .tag{font-size:0.56rem;letter-spacing:.06em;padding:2px 7px;margin-bottom:6px}
+.bnv-ia{grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr)}
+@media(max-width:900px){.bnv-ia{grid-template-columns:1fr}}
+.bnv-ia img{box-shadow:none}
+.bnv-ia .pronto{white-space:normal;line-height:1.4}
+.bnv-quotes.cinco{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.bnv-quotes.cinco .bnv-quote{flex:0 1 calc((100% - 44px)/3);box-sizing:border-box}
+@media(max-width:860px){.bnv-quotes.cinco .bnv-quote{flex-basis:100%}}
+/* Carrusel de reseñas (solo CSS) */
+.bnv-carrusel{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.bnv-carrusel .pista{display:flex;gap:18px;width:max-content;animation:bnv-desliza 45s linear infinite}
+.bnv-carrusel:hover .pista{animation-play-state:paused}
+.bnv-carrusel .bnv-quote{flex:0 0 250px;padding:20px 22px;box-sizing:border-box}
+.bnv-carrusel .bnv-quote .qmark{font-size:1.8rem}
+.bnv-carrusel .bnv-quote p{font-size:0.84rem}
+.bnv-carrusel .bnv-quote .who{margin-top:12px;font-size:0.84rem}
+@keyframes bnv-desliza{from{transform:translateX(calc(-50% - 9px))}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.bnv-carrusel{overflow-x:auto}.bnv-carrusel .pista{animation:none}}
+
+/* ===== FIN PÁGINAS PRO Y WHATSAPP ===== */
