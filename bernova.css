@@ -233,3 +233,6 @@ body:has(.bnv-pag) #ns-section-page_content{padding-top:0}
 /* Íconos como imagen (el editor de TN borra los <svg>) */
 .bnv-pag img.bnv-svg{width:18px!important;height:18px!important;max-width:none;margin:0!important;border-radius:0!important;box-shadow:none!important;display:block;flex:none}
 .bnv-pag .ico img.bnv-svg{width:22px!important;height:22px!important}
+/* Franjas de color a todo el ancho, como el banner (13/12) */
+.bnv-pag .bnv-franja,.bnv-pag .bnv-banda,.bnv-pag .bnv-sec.piedra{width:100vw;margin-left:calc(50% - 50vw);margin-right:0;box-sizing:border-box}
+html:has(.bnv-pag),body:has(.bnv-pag){overflow-x:clip}
