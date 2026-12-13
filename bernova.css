@@ -230,3 +230,6 @@ body:has(.bnv-pag) #ns-section-page_content{padding-top:0}
 @media(prefers-reduced-motion:reduce){.bnv-carrusel{overflow-x:auto}.bnv-carrusel .pista{animation:none}}
 
 /* ===== FIN PÁGINAS PRO Y WHATSAPP ===== */
+/* Íconos como imagen (el editor de TN borra los <svg>) */
+.bnv-pag img.bnv-svg{width:18px!important;height:18px!important;max-width:none;margin:0!important;border-radius:0!important;box-shadow:none!important;display:block;flex:none}
+.bnv-pag .ico img.bnv-svg{width:22px!important;height:22px!important}
