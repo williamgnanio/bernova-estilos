@@ -70,7 +70,7 @@ function hay(c,m){return lineasDe(c,m).length>0;}
 function ir(id){const e=root.querySelector('#'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}
 function pinta(){
  // paso 1
- $('#cols').innerHTML=Object.entries(B.COLORES).map(([k,c])=>`<button class="cb-col ${k}" data-c="${k}" aria-pressed="${st.color===k}"><div class="mu"></div><div class="t"><b>${c.n}</b><small>${c.c}</small></div></button>`).join('');
+ $('#cols').innerHTML=Object.entries(B.COLORES).map(([k,c])=>`<button class="cb-col ${k}" data-c="${k}" aria-pressed="${st.color===k}"><div class="mu"><img class="vt" src="${B.img('c2-'+k+'-63')}" alt="" loading="lazy"></div><div class="t"><b>${c.n}</b><small>${c.c}</small></div></button>`).join('');
  // paso 2
  $('#p2').classList.toggle('off',!st.color);
  $('#meds').innerHTML=B.MEDIDAS.map(m=>{const ok=st.color&&hay(st.color,m.k);return `<button data-m="${m.k}" aria-pressed="${st.med===m.k}" ${ok?'':'disabled'}>${m.n}<small>${ok?m.d:'No en este color'}</small></button>`}).join('');

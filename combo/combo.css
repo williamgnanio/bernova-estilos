@@ -34,10 +34,12 @@
 #bnv-combo .cb-paso.off{opacity:.38;pointer-events:none}
 #bnv-combo .cb-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 #bnv-combo .cb-col{border:1.5px solid var(--linea);border-radius:16px;background:#fff;cursor:pointer;padding:0;overflow:hidden;text-align:left;font:inherit;color:inherit}
-#bnv-combo .cb-col .mu{height:110px}
-#bnv-combo .cb-col.olmo .mu{background:linear-gradient(115deg,#a87a4b 0,#8c5f37 30%,#b78a5a 55%,#93673f 80%,#a47549 100%)}
-#bnv-combo .cb-col.blanco .mu{background:linear-gradient(135deg,#fff,#ededed 60%,#fafafa)}
-#bnv-combo .cb-col.negro .mu{background:linear-gradient(135deg,#2a2a2a,#050505 60%,#333)}
+#bnv-combo .cb-col .mu{height:110px;position:relative}
+#bnv-combo .cb-col .mu .vt{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:88px;height:88px;object-fit:cover;border-radius:12px;background:#ECE8E1;box-shadow:0 8px 20px rgba(0,0,0,.25);border:2px solid #fff;transition:transform .25s}
+#bnv-combo .cb-col:hover .mu .vt{transform:translateY(-50%) scale(1.05)}
+#bnv-combo .cb-col.olmo .mu{background:url(img/textura-olmo.jpg) center/cover #8c5f37}
+#bnv-combo .cb-col.blanco .mu{background:linear-gradient(120deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 60%),url(img/textura-blanco.jpg) center/cover #eee}
+#bnv-combo .cb-col.negro .mu{background:linear-gradient(120deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.16) 45%,rgba(255,255,255,0) 60%),url(img/textura-negro.jpg) center/cover #111}
 #bnv-combo .cb-col div.t{padding:12px 14px}
 #bnv-combo .cb-col b{display:block;font-size:15px}
 #bnv-combo .cb-col small{color:var(--gris);font-size:12.5px}
@@ -109,6 +111,7 @@
 #bnv-combo .cb-hero h1{font-size:30px}
 #bnv-combo .cb-cols{grid-template-columns:repeat(3,1fr);gap:8px}
 #bnv-combo .cb-col .mu{height:70px}
+#bnv-combo .cb-col .mu .vt{width:56px;height:56px;right:6px;border-radius:9px}
 #bnv-combo .cb-col div.t{padding:9px}
 #bnv-combo .cb-col b{font-size:13px}
 #bnv-combo .cb-col small{font-size:11px}
