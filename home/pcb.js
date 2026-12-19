@@ -104,5 +104,23 @@ root.addEventListener('click',function(e){
   cd.querySelectorAll('[data-bw]').forEach(function(b){b.setAttribute('aria-pressed',b===bw);});cd.querySelector('.pw').textContent=B.fmt(pr*B.WEB);cd.querySelector('.ptr').textContent=B.fmt(pr*B.WEB*B.TRANSF)+' con transferencia';
   var vb=cd.querySelector('.ver');vb.textContent='Ver botiqu\u00edn '+bw.dataset.bw+' cm \u2192';vb.href=ub;cd.querySelector('.ph').href=ub;return;}
 });
-pinta();
+/* Precios en vivo: los copia cada hora la funcion precios-sync de Supabase desde las fichas de la tienda (tabla public.precios). */
+function bnvPrecios(B,listo){
+ var URL='https://hotrrpamxncjqvrmiybr.supabase.co/rest/v1/precios?select=clave,precio,precio_transf,precio_lista,ok&precio=not.is.null',KEY='sb_publishable_7fsR0heUY67JI2lDzJdsRg_u1Afnbbk',hecho=false;
+ function fin(){if(!hecho){hecho=true;listo();}}
+ var to=setTimeout(fin,6000);
+ function aplica(rows){
+  var M={},rw=[],rt=[];rows.forEach(function(r){var p=+r.precio;if(!p)return;M[r.clave]=r;if(+r.precio_lista)rw.push(p/ +r.precio_lista);if(+r.precio_transf)rt.push(+r.precio_transf/p);});
+  function med(a,d){if(!a.length)return d;a=a.slice().sort(function(x,y){return x-y;});return a[Math.floor(a.length/2)];}
+  B.WEB=Math.round(med(rw,B.WEB)*10000)/10000;B.TRANSF=Math.round(med(rt,B.TRANSF)*10000)/10000;
+  function lis(k){var r=M[k];return r?(+r.precio)/B.WEB:null;}
+  B.LINEAS.forEach(function(l){Object.keys(l.p).forEach(function(c){Object.keys(l.p[c]).forEach(function(m){var v=lis(l.id+'|'+c+'|'+m);if(v)l.p[c][m][1]=v;});});});
+  Object.keys(B.BOT).forEach(function(w){Object.keys(B.BOT[w]).forEach(function(c){var v=lis('bot|'+c+'|'+w);if(v)B.BOT[w][c]=v;});});
+  Object.keys(B.TOLVA).forEach(function(c){var v=lis('tolva|'+c+'|0');if(v)B.TOLVA[c]=v;});
+  B.VIVO=true;
+ }
+ try{var c=JSON.parse(sessionStorage.getItem('bnvPrecios')||'null');if(c&&Date.now()-c.t<15*60*1000){aplica(c.r);clearTimeout(to);fin();return;}}catch(_){}
+ fetch(URL,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(function(r){return r.json();}).then(function(rows){if(Array.isArray(rows)&&rows.length){aplica(rows);try{sessionStorage.setItem('bnvPrecios',JSON.stringify({t:Date.now(),r:rows}));}catch(_){}}}).catch(function(e){console.warn('[bnv precios]',e);}).then(function(){clearTimeout(to);fin();});
+}
+bnvPrecios(B,pinta);
 })();
